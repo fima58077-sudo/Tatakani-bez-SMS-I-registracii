@@ -3,146 +3,285 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>тараканы на русском без смс и регистрации</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#171b16;
- color:white;
- font-family:Arial,sans-serif;
- overflow:hidden;
+ margin:0;background:#10151b;color:white;
+ font-family:Arial,sans-serif;overflow:hidden;
 }
 header{
- text-align:center;
- padding:20px 10px;
- background:#263b24;
- border-bottom:2px solid #608b48;
+ padding:12px;text-align:center;
+ background:#202c25;border-bottom:1px solid #536c50;
 }
-h1{font-size:clamp(20px,5vw,34px);margin:5px}
-p{color:#c5d5bc}
-#arena{
- position:relative;
- height:75vh;
- overflow:hidden;
- background:
- radial-gradient(#34422c 1px,transparent 1px);
- background-size:25px 25px;
-}
-.cockroach{
- position:absolute;
- font-size:42px;
- user-select:none;
- will-change:transform;
- filter:drop-shadow(2px 3px 2px #000);
-}
-.controls{
- text-align:center;
- padding:12px;
+h2{font-size:19px;margin:5px}
+#panel{
+ background:#202b35;padding:10px;
+ display:flex;flex-wrap:wrap;gap:7px;
+ justify-content:center;
 }
 button{
- background:#75ad4f;
- color:white;
- border:0;
- padding:13px 20px;
- border-radius:14px;
- font-size:16px;
- font-weight:bold;
- margin:4px;
+ border:0;border-radius:12px;padding:11px 14px;
+ background:#405466;color:white;font-weight:bold;
+ cursor:pointer;font-size:13px;
 }
 button:active{transform:scale(.94)}
-#count{color:#a9e77f;font-weight:bold}
+.green{background:#238a43}
+.blue{background:#2469bd}
+.orange{background:#b16b28}
+#toggle{width:100%;background:#344653}
+#arena{
+ height:calc(100dvh - 190px);
+ min-height:300px;position:relative;overflow:hidden;
+ perspective:850px;
+ background:
+ radial-gradient(ellipse at center,#374a3b,#10151b 75%);
+}
+.ground{
+ position:absolute;inset:0;
+ background-image:
+ linear-gradient(#ffffff0b 1px,transparent 1px),
+ linear-gradient(90deg,#ffffff0b 1px,transparent 1px);
+ background-size:40px 40px;
+ transform:rotateX(8deg) scale(1.2);
+}
+.bug{
+ position:absolute;width:55px;height:55px;
+ transform-style:preserve-3d;
+ font-size:43px;line-height:55px;
+ text-align:center;
+ cursor:pointer;
+ filter:drop-shadow(3px 5px 3px #000);
+}
+.bug.greenBug{filter:drop-shadow(0 0 7px #24ff65)}
+.bug.blueBug{filter:drop-shadow(0 0 7px #399cff)}
+.bug span{display:block;transform-style:preserve-3d}
+#stats{
+ position:absolute;top:8px;left:8px;
+ background:#0009;padding:9px;border-radius:12px;
+ font-size:13px;line-height:1.7;
+}
+#message{
+ position:absolute;bottom:10px;left:0;right:0;
+ text-align:center;color:#ddd;font-size:13px;
+ pointer-events:none;
+}
+#modal{
+ display:none;position:fixed;inset:0;
+ background:#000b;z-index:10;
+ align-items:center;justify-content:center;
+}
+.dialog{
+ background:#26333e;padding:22px;border-radius:18px;
+ width:min(320px,90%);
+ text-align:center;
+}
+.dialog input{
+ width:100%;padding:12px;margin:8px 0;
+ border:0;border-radius:9px;
+}
 </style>
 </head>
 <body>
+
 <header>
-<h1>🪳 тараканы на русском без смс и регистрации</h1>
-<p>Самый бесполезный сайт 2026 года</p>
+<h2>🪳 ТАРАКАНЫ НА РУССКОМ</h2>
+<div style="font-size:12px;color:#aab8ac">
+БЕЗ СМС И РЕГИСТРАЦИИ™
+</div>
 </header>
 
-<div id="arena"></div>
+<button id="toggle" onclick="togglePanel()">▼ Свернуть управление</button>
 
-<div class="controls">
-<div>Тараканов: <span id="count">10</span></div>
-<button onclick="addRoaches(5)">+5 тараканов</button>
-<button onclick="addRoaches(20)">+20 тараканов</button>
-<button onclick="flipAll()">МАССОВОЕ САЛЬТО</button>
-<button onclick="clearAll()">Дезинфекция</button>
+<div id="panel">
+<button class="green" onclick="addTeam('green',5)">+5 зелёных</button>
+<button class="blue" onclick="addTeam('blue',5)">+5 синих</button>
+<button onclick="addTeam('green',15)">Зелёная армия</button>
+<button onclick="addTeam('blue',15)">Синяя армия</button>
+<button class="orange" onclick="flipAll()">МАССОВОЕ САЛЬТО</button>
+<button onclick="war=!war">⚔️ Война ВКЛ/ВЫКЛ</button>
+<button onclick="addTeam('green',1);addTeam('blue',1)">Новые бойцы</button>
+<button onclick="showModal('sms')">📩 СМС</button>
+<button onclick="showModal('register')">Регистрация</button>
+<button onclick="resetGame()">Перезапуск</button>
+</div>
+
+<div id="arena">
+<div class="ground"></div>
+<div id="stats">
+🟢 Зелёные: <span id="g">0</span><br>
+🔵 Синие: <span id="b">0</span><br>
+⚔️ Война: <span id="war">ДА</span>
+</div>
+<div id="message">Тараканы готовятся к битве...</div>
+</div>
+
+<div id="modal">
+<div class="dialog">
+<h3 id="modalTitle">СМС</h3>
+<p id="modalText">Тараканы отправили тебе 999 сообщений 🪳</p>
+<input id="modalInput" placeholder="Напиши что-нибудь..." style="display:none">
+<button onclick="closeModal()">Закрыть</button>
+<button id="send" onclick="sendMessage()" style="display:none">Отправить</button>
+</div>
 </div>
 
 <script>
 const arena=document.getElementById('arena');
-const count=document.getElementById('count');
 let bugs=[];
+let war=true;
+let paused=false;
 
-function update(){
- count.textContent=bugs.length;
-}
-
-function addRoaches(n){
+function addTeam(team,n){
  for(let i=0;i<n;i++){
   const el=document.createElement('div');
-  el.className='cockroach';
-  el.textContent='🪳';
+  el.className='bug '+(team==='green'?'greenBug':'blueBug');
+  el.innerHTML='<span>🪳</span>';
 
-  const bug={
-   el,
-   x:Math.random()*Math.max(1,arena.clientWidth-50),
-   y:Math.random()*Math.max(1,arena.clientHeight-50),
-   vx:(Math.random()-.5)*4,
-   vy:(Math.random()-.5)*4,
-   angle:0,
-   flip:0
+  let bug={
+   el,team,
+   x:Math.random()*(arena.clientWidth-60),
+   y:Math.random()*(arena.clientHeight-70),
+   vx:(Math.random()-.5)*2,
+   vy:(Math.random()-.5)*2,
+   angle:0,flip:0,
+   attack:0,
+   cooldown:Math.random()*100
   };
 
-  el.onclick=()=>{
-   bug.flip+=360;
-  };
-
+  el.onclick=()=>bug.flip+=360;
   arena.appendChild(el);
   bugs.push(bug);
  }
  update();
 }
 
+function update(){
+ document.getElementById('g').textContent=
+ bugs.filter(x=>x.team==='green').length;
+ document.getElementById('b').textContent=
+ bugs.filter(x=>x.team==='blue').length;
+ document.getElementById('war').textContent=war?'ДА':'НЕТ';
+}
+
+function togglePanel(){
+ const p=document.getElementById('panel');
+ p.style.display=p.style.display==='none'?'flex':'none';
+ document.getElementById('toggle').textContent=
+ p.style.display==='none'?'▲ Развернуть управление':'▼ Свернуть управление';
+}
+
 function flipAll(){
  bugs.forEach(b=>b.flip+=720);
 }
 
-function clearAll(){
- bugs.forEach(b=>b.el.remove());
- bugs=[];
- update();
+function findEnemy(b){
+ let enemies=bugs.filter(x=>x.team!==b.team);
+ if(!enemies.length)return null;
+ return enemies.reduce((a,c)=>{
+  let da=Math.hypot(a.x-b.x,a.y-b.y);
+  let dc=Math.hypot(c.x-b.x,c.y-b.y);
+  return dc<da?c:a;
+ });
 }
 
 function animate(){
- const w=arena.clientWidth;
- const h=arena.clientHeight;
+ const w=arena.clientWidth,h=arena.clientHeight;
 
  bugs.forEach(b=>{
+  let enemy=war?findEnemy(b):null;
+
+  if(enemy){
+   let dx=enemy.x-b.x;
+   let dy=enemy.y-b.y;
+   let d=Math.hypot(dx,dy);
+
+   if(d>45){
+    b.vx+=dx/d*.025;
+    b.vy+=dy/d*.025;
+   }else{
+    b.cooldown--;
+    if(b.cooldown<=0){
+     b.attack=360;
+     enemy.vx+=dx/(d||1)*2;
+     enemy.vy+=dy/(d||1)*2;
+     b.flip+=180;
+     b.cooldown=100+Math.random()*100;
+     document.getElementById('message').textContent=
+      b.team==='green'?'🟢 Зелёный таракан атакует!':'🔵 Синий таракан атакует!';
+    }
+   }
+  }
+
+  b.vx*=.985;
+  b.vy*=.985;
   b.x+=b.vx;
   b.y+=b.vy;
 
-  if(b.x<0||b.x>w-45)b.vx*=-1;
-  if(b.y<0||b.y>h-45)b.vy*=-1;
+  if(b.x<0||b.x>w-55)b.vx*=-1;
+  if(b.y<0||b.y>h-55)b.vy*=-1;
 
-  if(Math.random()<.008){
-   b.flip+=360;
-  }
-
-  if(Math.random()<.015){
-   b.vx=(Math.random()-.5)*6;
-   b.vy=(Math.random()-.5)*6;
+  if(Math.random()<.002)b.flip+=360;
+  if(Math.random()<.01){
+   b.vx+=(Math.random()-.5)*2;
+   b.vy+=(Math.random()-.5)*2;
   }
 
   b.el.style.transform=
-   `translate(${b.x}px,${b.y}px) rotate(${b.angle+=b.vx*2}deg) rotateY(${b.flip}deg)`;
+   `translate3d(${b.x}px,${b.y}px,${b.attack>0?20:0}px)
+    rotateX(${Math.sin(Date.now()/100+b.x)*12}deg)
+    rotateY(${b.flip}deg)
+    rotateZ(${b.angle+=b.vx*2}deg)`;
+  b.attack=Math.max(0,b.attack-8);
  });
+
  requestAnimationFrame(animate);
 }
 
-addRoaches(10);
+function resetGame(){
+ bugs.forEach(b=>b.el.remove());
+ bugs=[];
+ addTeam('green',10);
+ addTeam('blue',10);
+ document.getElementById('message').textContent='НОВАЯ БИТВА НАЧАЛАСЬ!';
+}
+
+function showModal(type){
+ const title=document.getElementById('modalTitle');
+ const text=document.getElementById('modalText');
+ const input=document.getElementById('modalInput');
+ const send=document.getElementById('send');
+
+ document.getElementById('modal').style.display='flex';
+
+ if(type==='sms'){
+  title.textContent='📩 ТАРАКАНЬИ СМС';
+  text.textContent='У тебя 999 новых сообщений от тараканов!';
+  input.style.display='block';
+  input.placeholder='Сообщение тараканам';
+  send.style.display='inline-block';
+ }else{
+  title.textContent='📝 РЕГИСТРАЦИЯ';
+  text.textContent='Регистрация в зелёной или синей нации!';
+  input.style.display='block';
+  input.placeholder='Твоё тараканье имя';
+  send.style.display='inline-block';
+ }
+}
+
+function sendMessage(){
+ document.getElementById('modalText').textContent=
+ 'УСПЕШНО! Тараканы получили твоё сообщение 🪳';
+ document.getElementById('modalInput').style.display='none';
+ document.getElementById('send').style.display='none';
+}
+
+function closeModal(){
+ document.getElementById('modal').style.display='none';
+}
+
+resetGame();
 animate();
 </script>
 </body>
