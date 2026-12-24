@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>тараканы на русском без смс и регистрации</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#171b16;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow:hidden;
+}
+header{
+ text-align:center;
+ padding:20px 10px;
+ background:#263b24;
+ border-bottom:2px solid #608b48;
+}
+h1{font-size:clamp(20px,5vw,34px);margin:5px}
+p{color:#c5d5bc}
+#arena{
+ position:relative;
+ height:75vh;
+ overflow:hidden;
+ background:
+ radial-gradient(#34422c 1px,transparent 1px);
+ background-size:25px 25px;
+}
+.cockroach{
+ position:absolute;
+ font-size:42px;
+ user-select:none;
+ will-change:transform;
+ filter:drop-shadow(2px 3px 2px #000);
+}
+.controls{
+ text-align:center;
+ padding:12px;
+}
+button{
+ background:#75ad4f;
+ color:white;
+ border:0;
+ padding:13px 20px;
+ border-radius:14px;
+ font-size:16px;
+ font-weight:bold;
+ margin:4px;
+}
+button:active{transform:scale(.94)}
+#count{color:#a9e77f;font-weight:bold}
+</style>
+</head>
+<body>
+<header>
+<h1>🪳 тараканы на русском без смс и регистрации</h1>
+<p>Самый бесполезный сайт 2026 года</p>
+</header>
+
+<div id="arena"></div>
+
+<div class="controls">
+<div>Тараканов: <span id="count">10</span></div>
+<button onclick="addRoaches(5)">+5 тараканов</button>
+<button onclick="addRoaches(20)">+20 тараканов</button>
+<button onclick="flipAll()">МАССОВОЕ САЛЬТО</button>
+<button onclick="clearAll()">Дезинфекция</button>
+</div>
+
+<script>
+const arena=document.getElementById('arena');
+const count=document.getElementById('count');
+let bugs=[];
+
+function update(){
+ count.textContent=bugs.length;
+}
+
+function addRoaches(n){
+ for(let i=0;i<n;i++){
+  const el=document.createElement('div');
+  el.className='cockroach';
+  el.textContent='🪳';
+
+  const bug={
+   el,
+   x:Math.random()*Math.max(1,arena.clientWidth-50),
+   y:Math.random()*Math.max(1,arena.clientHeight-50),
+   vx:(Math.random()-.5)*4,
+   vy:(Math.random()-.5)*4,
+   angle:0,
+   flip:0
+  };
+
+  el.onclick=()=>{
+   bug.flip+=360;
+  };
+
+  arena.appendChild(el);
+  bugs.push(bug);
+ }
+ update();
+}
+
+function flipAll(){
+ bugs.forEach(b=>b.flip+=720);
+}
+
+function clearAll(){
+ bugs.forEach(b=>b.el.remove());
+ bugs=[];
+ update();
+}
+
+function animate(){
+ const w=arena.clientWidth;
+ const h=arena.clientHeight;
+
+ bugs.forEach(b=>{
+  b.x+=b.vx;
+  b.y+=b.vy;
+
+  if(b.x<0||b.x>w-45)b.vx*=-1;
+  if(b.y<0||b.y>h-45)b.vy*=-1;
+
+  if(Math.random()<.008){
+   b.flip+=360;
+  }
+
+  if(Math.random()<.015){
+   b.vx=(Math.random()-.5)*6;
+   b.vy=(Math.random()-.5)*6;
+  }
+
+  b.el.style.transform=
+   `translate(${b.x}px,${b.y}px) rotate(${b.angle+=b.vx*2}deg) rotateY(${b.flip}deg)`;
+ });
+ requestAnimationFrame(animate);
+}
+
+addRoaches(10);
+animate();
+</script>
+</body>
+</html>
